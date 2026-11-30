@@ -19,7 +19,7 @@ async def data_receiver(Retries_left):
             try:
                 async with connect("ws://localhost:4443", open_timeout=5,
                                    ping_interval=1,   # Send a tiny ping packet to Termux every 1 second
-                                   ping_timeout=1     # If Termux doesn't reply in 1 second, kill the socket!
+                                   ping_timeout=10     # If Termux doesn't reply in 1 second, kill the socket!
                                    ) as websocket:
                     Retries_left = Max_retries
                     try:
