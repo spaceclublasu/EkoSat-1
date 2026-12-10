@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import CanSat3D from "./CanSat3D";
 
 // ─── FONTS and the global styles that was used.. responsiveness also───────────────────────────────────────────────────
 const GlobalStyles = () => (
@@ -25,6 +26,7 @@ const GlobalStyles = () => (
       .team-grid { grid-template-columns: 1fr 1fr !important; }
       .tele-secondary { grid-template-columns: 1fr 1fr !important; }
     }
+    @media (max-width: 560px) { .nav-badge { display: none; } }
     @media (max-width: 640px) {
       .stats-grid      { grid-template-columns: 1fr 1fr !important; }
       .tele-top-row    { grid-template-columns: 1fr 1fr !important; }
@@ -191,7 +193,7 @@ function addPoint(prev, base, noise, drift = 0) {
 
 // ─── NAV TAGS LIKE THE OVERVIEW, MISSION, ETC. ──────────────────────────────────────────────────────────────────────
 function CanSatNav({ active, setActive }) {
-  const tabs = ["Overview", "Mission", "Systems", "Telemetry", "Timeline", "Team"];
+  const tabs = ["Overview", "Mission", "Systems", "Explore", "Telemetry", "Timeline", "Team"];
   return (
     <nav style={{ position: "sticky", top: 0, zIndex: 100, background: C.bg + "F0", backdropFilter: "blur(20px)", borderBottom: `1px solid ${C.border}` }}>
       <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 clamp(14px,4vw,60px)", display: "flex", alignItems: "center", gap: 4 }}>
@@ -212,8 +214,8 @@ function CanSatNav({ active, setActive }) {
             ))}
           </div>
         </div>
-        <div style={{ flexShrink: 0, paddingLeft: 8 }}>
-          <Badge color={C.accent}>Apr 12 2026</Badge>
+        <div className="nav-badge" style={{ flexShrink: 0, paddingLeft: 8 }}>
+          <Badge color={C.accent}>Launch date TBA</Badge>
         </div>
       </div>
     </nav>
@@ -221,14 +223,14 @@ function CanSatNav({ active, setActive }) {
 }
 
 // ─── SECTION: OVERVIEW (1, THE FIRST NAV SECTION) ───────────────────────────────────────────────────────
-function OverviewSection() {
+function OverviewSection({ go }) {
   const stats = [
     { label: "Target Altitude", value: "~1 KM", sub: "Sub-orbital range" },
-    { label: "Launch Date", value: "Apr 12", sub: "2026" },
+    { label: "Launch Date", value: "TBA", sub: "To be announced" },
     { label: "Subsystems", value: "5", sub: "Modular architecture" },
-    { label: "Telemetry", value: "LoRa", sub: "RF real-time link" },
+    { label: "Telemetry", value: "LoRa", sub: "433 MHz radio link" },
     { label: "Onboard CPU", value: "Pico W", sub: "RP2040 + Wi-Fi" },
-    { label: "Sensors", value: "8+", sub: "Environmental & IMU" },
+    { label: "Sensors", value: "6", sub: "Environment, motion, GPS, power" },
   ];
   return (
     <section style={{ position: "relative", minHeight: "88vh", display: "flex", alignItems: "center", padding: "80px clamp(14px,4vw,60px)" }}>
@@ -239,14 +241,14 @@ function OverviewSection() {
           <div>
             <SLabel text="Space Clubs LASU — Flagship Mission" />
             <h1 style={{ fontFamily: "'Syne',sans-serif", fontSize: "clamp(38px,5.8vw,74px)", fontWeight: 800, lineHeight: 1.02, margin: "0 0 20px", color: C.white }}>
-               <span style={{ color: C.accent }}>EkoSat-1</span>
+              <span style={{ color: C.accent }}>EkoSat-1</span>
             </h1>
             <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: "clamp(14px,1.5vw,17px)", color: C.muted, lineHeight: 1.8, maxWidth: 500, marginBottom: 34 }}>
               LASU's first hands-on aerospace mission — a miniature satellite designed, built and launched by students. It reaches altitudes up to 1 km, streams real-time sensor telemetry via LoRa RF, and recovers safely by parachute.
             </p>
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-              <button style={{ padding: "13px 28px", background: C.accent, border: "none", borderRadius: 6, color: "#fff", fontFamily: "'Space Mono',monospace", fontSize: 12, letterSpacing: 1, cursor: "pointer", boxShadow: `0 4px 20px ${C.accent}44` }}>Explore Mission →</button>
-              <button style={{ padding: "13px 28px", background: "transparent", border: `1px solid ${C.border}`, borderRadius: 6, color: C.muted, fontFamily: "'Space Mono',monospace", fontSize: 12, letterSpacing: 1, cursor: "pointer" }}>System Architecture</button>
+              <button onClick={() => go && go("Explore")} style={{ padding: "13px 28px", background: C.accent, border: "none", borderRadius: 6, color: "#fff", fontFamily: "'Space Mono',monospace", fontSize: 12, letterSpacing: 1, cursor: "pointer", boxShadow: `0 4px 20px ${C.accent}44` }}>Explore the CanSat →</button>
+              <button onClick={() => go && go("Systems")} style={{ padding: "13px 28px", background: "transparent", border: `1px solid ${C.border}`, borderRadius: 6, color: C.muted, fontFamily: "'Space Mono',monospace", fontSize: 12, letterSpacing: 1, cursor: "pointer" }}>System Architecture</button>
             </div>
           </div>
           <div className="stats-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 13 }}>
@@ -277,9 +279,9 @@ function MissionSection() {
   const gates = [
     { label: "SRR", full: "System Requirements Review", status: "done" },
     { label: "PDR", full: "Preliminary Design Review", status: "done" },
-    { label: "CDR", full: "Critical Design Review", status: "active" },
-    { label: "TRR", full: "Test Readiness Review", status: "upcoming" },
-    { label: "FRR", full: "Flight Readiness Review", status: "upcoming" },
+    { label: "CDR", full: "Critical Design Review", status: "planned" },
+    { label: "TRR", full: "Test Readiness Review", status: "planned" },
+    { label: "FRR", full: "Flight Readiness Review", status: "planned" },
   ];
   const gColor = s => s === "done" ? C.green : s === "active" ? C.accent : C.muted;
 
@@ -325,12 +327,47 @@ function MissionSection() {
 function SystemsSection() {
   const [active, setActive] = useState(0);
   const systems = [
-    { id: "Payload", icon: "🔬", color: C.green, short: "Environmental sensors & onboard data logging", full: "Integrates BME280 (temp/humidity/pressure), BH1750 (ambient light), MPU-6050 IMU (6-DOF), NEO-6M GPS, and SD card onboard logging — all powered from the monitored 3.3 V rail.", specs: ["BME280 — Temp / Humidity / Pressure", "BH1750 — Ambient Light (Lux)", "MPU-6050 — IMU 6-DOF", "NEO-6M — GPS & Time Sync", "SD Card — Onboard Logging"] },
-    { id: "Avionics", icon: "💻", color: C.blue, short: "Raspberry Pi Pico W onboard computer", full: "The RP2040 dual-core Pico W acts as the central onboard computer managing all sensor polling (I²C/SPI/UART), telemetry processing, firmware control loops, and system health monitoring.", specs: ["RP2040 Dual-core @ 133 MHz", "I²C / SPI / UART buses", "LoRa SX1278 telemetry module", "MicroPython firmware", "LED status indicators"] },
-    { id: "Power", icon: "⚡", color: C.yellow, short: "Li-ion battery with regulated dual-rail distribution", full: "A 3.7 V Li-ion battery powers the system through a main switch. A 5 V boost feeds high-power loads; a 3.3 V buck supplies sensitive electronics. USB charging module allows safe replenishment between tests.", specs: ["3.7 V Li-ion main source", "5 V Step-Up (Boost) Converter", "3.3 V Step-Down (Buck) Converter", "Overcurrent protection", "Power ON LED indicator"] },
-    { id: "Comms", icon: "📡", color: C.accent, short: "LoRa RF telemetry link to ground station", full: "LoRa SX1278 transmitter sends live sensor readings, system status and power metrics to a PicoW ground station receiver at 433/868/915 MHz. Antenna placement optimised for dynamic flight orientations.", specs: ["LoRa SX1278 transmitter", "433 / 868 / 915 MHz RF band", "PicoW ground station receiver", "Integrated GS data logging", "Antenna orientation optimised"] },
-    { id: "Recovery", icon: "🪂", color: C.purple, short: "Servo-actuated parachute & shock protection", full: "Structural enclosure designed for balance, rigidity and shock tolerance. A micro-servo triggers parachute deployment at apogee for controlled descent. Internal mounting optimises mass distribution and vibration damping.", specs: ["Micro-servo deployment trigger", "Swivel connector — prevents twist", "Foam + rubber shock dampers", "Durable structural casing", "Balance-optimised CG layout"] },
+    {
+      id: "Payload", icon: "🔬", color: C.green,
+      short: "Environment, motion, position and power-health sensors",
+      full: "Six sensor devices are read by the Pico W over I2C and UART: an AHT20 + BMP280 breakout for temperature, humidity, pressure and altitude, a BH1750 for light, an MPU-6050 for acceleration and rotation, a u-blox NEO-M8N for GPS position, altitude and UTC time, and an INA219 that monitors voltage and current.",
+      specs: ["AHT20 + BMP280 — I2C0, temp / humidity / pressure / altitude", "BH1750 (GY-302) — I2C0, 1 to 65535 lux", "MPU-6050 (GY-521) — I2C1, acceleration + gyro", "u-blox NEO-M8N GPS — UART0, NMEA position + altitude", "INA219 — I2C1, 0 to 26 V, current + power"],
+    },
+    {
+      id: "Avionics", icon: "💻", color: C.blue,
+      short: "Raspberry Pi Pico W flight computer",
+      full: "The RP2040-based Pico W runs MicroPython at 3.3 V. It initializes the sensors and the LoRa radio, watches for launch, reads and packs the data, transmits it to the ground station, and detects landing to start recovery mode.",
+      specs: ["RP2040, MicroPython, 3.3 V", "I2C0, I2C1, SPI1 and UART0 buses", "Launch and landing detection", "Power LED shows the board is on", "Payload veroboard (8 x 12 cm)"],
+    },
+    {
+      id: "Power", icon: "⚡", color: C.yellow,
+      short: "Single Li-ion cell with USB-C charging",
+      full: "A 1S 18650 Li-ion cell (3.6 V nominal, 4.2 V full) powers the CanSat through a main SPST switch. An IP5306 USB-C module charges the cell and gives a 5 V output, and an AMS1117-3.3 module steps that 5 V down to 3.3 V.",
+      specs: ["18650 Li-ion cell + holder, 1S", "IP5306 USB-C charge module, 5 V out", "AMS1117-3.3, 5 V to 3.3 V, 800 mA max", "SPST main power switch", "Power LED with 470 ohm resistor"],
+    },
+    {
+      id: "Comms", icon: "📡", color: C.accent,
+      short: "LoRa 433 MHz link to the ground station",
+      full: "A LoRa SX1278 Ra-02 on SPI1 transmits telemetry at about 1 Hz in nominal flight (this may change after tests). The ground station is a second Pico W with an identical Ra-02 on the same SPI1 pins. It parses each packet to JSON over USB serial, and the data is shown on a webpage.",
+      specs: ["LoRa SX1278 Ra-02 — SPI1, 433 MHz", "uFL to SMA connector for the antenna", "Ground station: second Pico W + Ra-02", "433 MHz 3.5 dBi suction-cup antenna (ground)", "Packets to JSON over USB serial to the web"],
+    },
+    {
+      id: "Recovery", icon: "🪂", color: C.purple,
+      short: "Servo-released parachute and recovery buzzer",
+      full: "An SG90 micro servo releases the parachute, and a 47 microfarad capacitor smooths its supply. When landing is detected, an active piezo buzzer sounds as a recovery beacon. The body is 3D printed in two half cylinders, with a lid, a bottom part, a parachute release and a parachute bay.",
+      specs: ["SG90 micro servo — PWM GP28, 5 V", "Active piezo buzzer — GP26 recovery beacon", "Parachute and spring, printed release and bay", "Printed body: two half cylinders, lid, bottom", "Decks on standoffs inside the body"],
+    },
   ];
+
+  const flow = [
+    ["Power on", "Switch ON, battery active, power LED lights."],
+    ["Initialize", "Sensors first, then LoRa telemetry."],
+    ["Launch detected", "Yes: collect sensor data."],
+    ["Transmit", "The MCU processes the data and sends it to the ground station."],
+    ["Ground station", "Receives the data. Ground software visualizes it. Loop back to the launch check."],
+    ["Landing check", "No acceleration detected: check for landing. If detected, buzzer on, recovery mode."],
+  ];
+
   const sys = systems[active];
   return (
     <section style={{ padding: "90px clamp(14px,4vw,60px)", background: `linear-gradient(180deg,transparent,${C.bgCardAlt}33,transparent)` }}>
@@ -370,12 +407,26 @@ function SystemsSection() {
             </div>
           </div>
         </div>
+
+        <div style={{ marginTop: 56 }}>
+          <div style={{ textAlign: "center", marginBottom: 28 }}>
+            <SLabel text="Flight Logic" />
+            <h3 style={{ fontFamily: "'Syne',sans-serif", fontSize: "clamp(22px,2.8vw,34px)", fontWeight: 800, color: C.white, margin: 0 }}>What the CanSat does <span style={{ color: C.accent }}>in flight</span></h3>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(340px,1fr))", gap: 14 }}>
+            {flow.map(([t, d], i) => (
+              <HoverCard key={t} style={{ padding: "16px 16px 18px" }}>
+                <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 10, color: C.accent, letterSpacing: 2, marginBottom: 8 }}>STEP {i + 1}</div>
+                <div style={{ fontFamily: "'Syne',sans-serif", fontSize: 15, fontWeight: 700, color: C.white, marginBottom: 6 }}>{t}</div>
+                <div style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 13, color: C.muted, lineHeight: 1.65 }}>{d}</div>
+              </HoverCard>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
 }
-
-
 
 // ─── SECTION: LIVE TELEMETRY ─────────────────────────────────────────────────
 function TelemetrySection() {
@@ -800,19 +851,20 @@ function TelemetrySection() {
     </section>
   );
 }
+
 // ─── SECTION: TIMELINE( WILL BE UPDATED AS THE PROJECT PROGRESSES,  SYLVESTER WILL KEEP US UPDATED) ───────────────────────────────────────────────────────
 function TimelineSection() {
   const phases = [
-    { week: "Week 1", dates: "Mar 2–8", phase: "Architecture Finalization", status: "complete", tasks: ["System block diagram", "Subsystem interfaces", "Mass & power budget", "Mechanical CAD begin", "Component procurement"], del: "Finalized architecture, mass/power budget, preliminary CAD" },
-    { week: "Week 2", dates: "Mar 9–15", phase: "Preliminary Validation & SRR", status: "complete", tasks: ["Conduct SRR", "Sensor/power/telemetry bench testing", "Validate data paths", "Refine risk register"], del: "SRR report, subsystem test logs, updated risk register" },
-    { week: "Week 3", dates: "Mar 16–22", phase: "Design Freeze & CDR", status: "active", tasks: ["PDR & initial CDR", "Validate schematics & PCB", "Approve mechanical CAD", "Freeze architecture"], del: "CDR report, approved CAD, frozen architecture baseline" },
-    { week: "Week 4", dates: "Mar 23–29", phase: "Prototype Build & Integration", status: "upcoming", tasks: ["Assemble avionics stack", "Develop & test firmware", "Establish telemetry link", "Integrate payload & power"], del: "Working integrated prototype, firmware test results" },
-    { week: "Week 5", dates: "Mar 30–Apr 5", phase: "Field Testing & Qualification", status: "upcoming", tasks: ["Full mission simulation", "Drop & descent rate tests", "Power endurance testing", "Telemetry range testing"], del: "Field test report, performance validation data" },
-    { week: "Week 6", dates: "Apr 6–11", phase: "Final Testing & FRR", status: "upcoming", tasks: ["Conduct TRR", "Final integrated system test", "Conduct FRR", "Finalize launch checklist"], del: "TRR/FRR approval, final system sign-off" },
-    { week: "Launch Day", dates: "Apr 12, 2026", phase: "Launch & Post-Flight", status: "launch", tasks: ["Execute launch", "Monitor live telemetry", "Recover CanSat", "Begin post-flight analysis"], del: "Flight data package, initial analysis report" },
+    { week: "Week 1", dates: "", phase: "Architecture Finalization", status: "planned", tasks: ["System block diagram", "Subsystem interfaces", "Mass & power budget", "Mechanical CAD begin", "Component procurement"], del: "Finalized architecture, mass/power budget, preliminary CAD" },
+    { week: "Week 2", dates: "", phase: "Preliminary Validation & SRR", status: "planned", tasks: ["Conduct SRR", "Sensor/power/telemetry bench testing", "Validate data paths", "Refine risk register"], del: "SRR report, subsystem test logs, updated risk register" },
+    { week: "Week 3", dates: "", phase: "Design Freeze & CDR", status: "planned", tasks: ["PDR & initial CDR", "Validate schematics & PCB", "Approve mechanical CAD", "Freeze architecture"], del: "CDR report, approved CAD, frozen architecture baseline" },
+    { week: "Week 4", dates: "", phase: "Prototype Build & Integration", status: "planned", tasks: ["Assemble avionics stack", "Develop & test firmware", "Establish telemetry link", "Integrate payload & power"], del: "Working integrated prototype, firmware test results" },
+    { week: "Week 5", dates: "", phase: "Field Testing & Qualification", status: "planned", tasks: ["Full mission simulation", "Drop & descent rate tests", "Power endurance testing", "Telemetry range testing"], del: "Field test report, performance validation data" },
+    { week: "Week 6", dates: "", phase: "Final Testing & FRR", status: "planned", tasks: ["Conduct TRR", "Final integrated system test", "Conduct FRR", "Finalize launch checklist"], del: "TRR/FRR approval, final system sign-off" },
+    { week: "Launch Day", dates: "Date to be announced", phase: "Launch & Post-Flight", status: "launch", tasks: ["Execute launch", "Monitor live telemetry", "Recover CanSat", "Begin post-flight analysis"], del: "Flight data package, initial analysis report" },
   ];
-  const sc = { complete: C.green, active: C.accent, upcoming: C.muted, launch: C.yellow };
-  const sl = { complete: "✓ Complete", active: "● In Progress", upcoming: "○ Upcoming", launch: "🚀 Launch" };
+  const sc = { complete: C.green, active: C.accent, upcoming: C.muted, planned: C.muted, launch: C.yellow };
+  const sl = { complete: "✓ Complete", active: "● In Progress", upcoming: "○ Upcoming", planned: "○ Planned", launch: "🚀 Launch" };
 
   return (
     <section style={{ padding: "90px clamp(14px,4vw,60px)" }}>
@@ -838,7 +890,7 @@ function TimelineSection() {
                   >
                     <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 9 }}>
                       <div>
-                        <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 9, color, letterSpacing: 2, marginBottom: 3 }}>{p.week} · {p.dates}</div>
+                        <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 9, color, letterSpacing: 2, marginBottom: 3 }}>{p.dates ? `${p.week} · ${p.dates}` : p.week}</div>
                         <div style={{ fontFamily: "'Syne',sans-serif", fontSize: 16, fontWeight: 700, color: C.white }}>{p.phase}</div>
                       </div>
                       <Badge color={color}>{sl[p.status]}</Badge>
@@ -931,22 +983,18 @@ function TeamSection() {
                 <div style={{ width: 8, height: 8, borderRadius: "50%", background: team.color, boxShadow: `0 0 8px ${team.color}` }} />
                 <span style={{ fontFamily: "'Syne',sans-serif", fontSize: 13, fontWeight: 700, color: team.color }}>{team.name}</span>
               </div>
-{team.members.map(m => (
-  <div key={m.name} style={{ padding: "15px 17px", borderBottom: `1px solid ${C.border}` }}>
-    <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: m.bio ? 7 : 0 }}>
-      <div style={{ width: 32, height: 32, borderRadius: "50%", background: team.color + "18", border: `1px solid ${team.color}44`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Syne',sans-serif", fontSize: 13, fontWeight: 700, color: team.color, flexShrink: 0 }}>
-        {m.name.charAt(0)}
-      </div>
-      <div>
-        <div style={{ fontFamily: "'Syne',sans-serif", fontSize: 13, fontWeight: 600, color: C.white }}>{m.name}</div>
-        <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 9, color: team.color, letterSpacing: .8, textTransform: "uppercase" }}>{m.role}</div>
-      </div>
-    </div>
-    {m.bio && (
-      <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 12, color: C.muted, lineHeight: 1.7, margin: 0 }}>{m.bio}</p>
-    )}
-  </div>
-))}
+              {team.members.map(m => (
+                <div key={m.name} style={{ padding: "15px 17px", borderBottom: `1px solid ${C.border}` }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: m.bio ? 7 : 0 }}>
+                    <div style={{ width: 32, height: 32, borderRadius: "50%", background: team.color + "18", border: `1px solid ${team.color}44`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Syne',sans-serif", fontSize: 13, fontWeight: 700, color: team.color, flexShrink: 0 }}>{m.name.charAt(0)}</div>
+                    <div>
+                      <div style={{ fontFamily: "'Syne',sans-serif", fontSize: 13, fontWeight: 600, color: C.white }}>{m.name}</div>
+                      <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 9, color: team.color, letterSpacing: .8, textTransform: "uppercase" }}>{m.role}</div>
+                    </div>
+                  </div>
+                  {m.bio && <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 12, color: C.muted, lineHeight: 1.7, margin: 0 }}>{m.bio}</p>}
+                </div>
+              ))}
             </div>
           ))}
         </div>
@@ -971,6 +1019,7 @@ export default function CanSatPage() {
     Overview: OverviewSection,
     Mission: MissionSection,
     Systems: SystemsSection,
+    Explore: CanSat3D,
     Telemetry: TelemetrySection,
     Timeline: TimelineSection,
     Team: TeamSection,
@@ -984,14 +1033,14 @@ export default function CanSatPage() {
         <div style={{ position: "relative", zIndex: 1 }}>
           <CanSatNav active={activeTab} setActive={setActiveTab} />
           <main key={activeTab} className="cansat-fade">
-            <ActiveSection />
+            <ActiveSection go={setActiveTab} />
           </main>
           <footer style={{ borderTop: `1px solid ${C.border}`, padding: "22px clamp(14px,4vw,60px)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <div style={{ width: 6, height: 6, borderRadius: "50%", background: C.accent }} />
               <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 10, color: C.muted }}>EKOSAT-1 — SPACE CLUBS LASU</span>
             </div>
-            <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 9, color: C.muted }}>Target Launch: April 12, 2026</span>
+            <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 9, color: C.muted }}>Launch date to be announced</span>
             <a href="https://www.spaceclubslasu.org" style={{ fontFamily: "'Space Mono',monospace", fontSize: 9, color: C.muted, textDecoration: "none" }}>← spaceclubslasu.org</a>
           </footer>
         </div>

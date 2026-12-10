@@ -19,3 +19,10 @@ pnpm-debug.log*
 .DS_Store
 __pycache__/
 *.pyc
+
+node_modules/
+.next/
+venv/
+.venv/
+__pycache__/
+
